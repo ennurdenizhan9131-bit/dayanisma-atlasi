@@ -29,7 +29,10 @@ background:radial-gradient(1200px 800px at 72% 45%,#1a4d97 0%,#0d3470 35%,#061a3
 #gi .by{display:flex;align-items:center;gap:18px;margin-top:34px;flex-wrap:wrap}
 #gi .by img{height:62px;border-radius:8px;display:block}
 #gi .by .ak{background:#fff;padding:8px 12px;height:56px}
-#gi .gb{pointer-events:auto;width:auto;min-height:0;margin-top:36px;display:inline-flex;align-items:center;gap:12px;background:#ffd166;color:#1c1300;font:700 20px Inter,sans-serif;padding:16px 30px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 10px 30px rgba(255,209,102,.35);transition:transform .2s,box-shadow .2s}
+#gi .bt{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:36px}
+#gi .lb{pointer-events:auto;width:auto;min-height:0;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);font:600 18px Inter,sans-serif;padding:15px 24px;border-radius:999px;cursor:pointer}
+#gi .lb:hover{background:rgba(255,255,255,.16)}#gi .lb:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#gi .gb{pointer-events:auto;width:auto;min-height:0;display:inline-flex;align-items:center;gap:12px;background:#ffd166;color:#1c1300;font:700 20px Inter,sans-serif;padding:16px 30px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 10px 30px rgba(255,209,102,.35);transition:transform .2s,box-shadow .2s}
 #gi .gb:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,209,102,.5)}
 #gi .gb:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #gi .nt{position:absolute;left:var(--tl);bottom:34px;font-size:13px;color:#88a3d3;pointer-events:none}
@@ -47,8 +50,8 @@ el.innerHTML=`<div class="st"><div class="cam"><div class="mp">
 <h1 style="--i:1">Dayanışma<br>Atlası</h1>
 <p class="ld" style="--i:2">Sosyal yardımın haritası: kime, ne kadar, nerede ulaştığını tek ekranda gösterir.</p>
 <div class="by" style="--i:3"><img src="giris/bbb.png" alt="Bursa Büyükşehir Belediyesi"><img class="ak" src="giris/akilli.png" alt="Akıllı Şehir Bursa"></div>
-<button class="gb" style="--i:4" type="button">Atlası aç <span aria-hidden="true">→</span></button></div>
-<div class="nt">Haritadaki noktalar temsilidir. Sürükleyerek döndürün, tekerlekle yakınlaşın.</div></div>`;
+<div class="bt" style="--i:4"><button class="gb" type="button">Atlası aç <span aria-hidden="true">→</span></button><button class="lb" type="button">Katmanları ayır</button></div></div>
+<div class="nt">Haritadaki noktalar temsilidir. Boşluk tuşu ya da tıklama katmanları ayırır, sürükleyince döner, tekerlekle yakınlaşır.</div></div>`;
 document.body.appendChild(el);
 const q=s=>el.querySelector(s),stg=q('.st'),mp=q('.mp');
 // layout: landscape 1600x900, portrait 900x1500
@@ -63,7 +66,7 @@ function cam(){if(!L)return;const [mx,my,sx,sy,s0,a,z]=L.c,s=s0*U.z;
  mp.style.transformOrigin=`${mx}px ${my}px`;
  mp.style.transform=`translate(${sx-mx+U.px}px,${sy-my+U.py}px) scale(${s}) rotateX(${Math.max(0,Math.min(80,a+U.rx))}deg) rotateZ(${z+U.rz}deg)`;
  mp.style.setProperty('--k',(1/Math.max(s,.5)).toFixed(3))}
-function lv(n){const G=110;mp.style.setProperty('--z1',(n>=1?G:0)+'px');mp.style.setProperty('--z2',(n>=1?G:0)+(n>=2?G:0)+'px');mp.style.setProperty('--z3',(n>=1?G:0)+(n>=2?G:0)+(n>=3?G:0)+'px');mp.classList.toggle('sp',n>0)}
+let LV=0;function lv(n){LV=n;const G=110;mp.style.setProperty('--z1',(n>=1?G:0)+'px');mp.style.setProperty('--z2',(n>=1?G:0)+(n>=2?G:0)+'px');mp.style.setProperty('--z3',(n>=1?G:0)+(n>=2?G:0)+(n>=3?G:0)+'px');mp.classList.toggle('sp',n>0)}
 addEventListener('resize',fit);fit();
 fetch('giris/geo.json').then(r=>r.json()).then(G=>{
  const sv=[...el.querySelectorAll('.ly svg')];
@@ -73,7 +76,6 @@ fetch('giris/geo.json').then(r=>r.json()).then(G=>{
  sv[2].insertAdjacentHTML('beforeend',Object.entries(b).map(([k,n])=>{const [x,y]=k.split(',').map(v=>v*14);return `<circle cx="${x}" cy="${y}" r="${(9+Math.sqrt(n)*6).toFixed(1)}"/>`}).join(''));
  sv[3].innerHTML=G.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" style="--d:${(Math.random()*1.4).toFixed(2)}s"/>`).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>mp.classList.add('go')));
- [4600,5900,7200].forEach((t,i)=>T.push(setTimeout(()=>lv(i+1),t)));
 }).catch(()=>{});
 const T=[];
 // motion: slow spin, drag to rotate, shift or right drag to pan, wheel to zoom
@@ -85,10 +87,11 @@ el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pd={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2,u:{...U}};el.setPointerCapture?.(e.pointerId)});
 el.addEventListener('pointermove',e=>{if(!pd)return;const k=sc(),dx=(e.clientX-pd.x)/k,dy=(e.clientY-pd.y)/k;if(Math.hypot(dx,dy)<5)return;spin=false;el.style.cursor='grabbing';
  if(pd.pan){U.px=pd.u.px+dx;U.py=pd.u.py+dy}else{U.rz=pd.u.rz+dx*.6;U.rx=pd.u.rx-dy*.4}cam()});
-el.addEventListener('pointerup',()=>{pd=null;el.style.cursor=''});
+el.addEventListener('pointerup',e=>{const moved=pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>=5;if(pd&&!moved&&!e.target.closest('button,a')&&e.button===0)step();pd=null;el.style.cursor=''});
+function step(){lv((LV+1)%4);ly.textContent=['Katmanları ayır','Yoğunluğu ayır','Haneleri ayır','Birleştir'][LV]}
 el.addEventListener('wheel',e=>{e.preventDefault();spin=false;const r=stg.getBoundingClientRect(),k=sc(),p=[(e.clientX-r.left)/k,(e.clientY-r.top)/k];
  const nz=Math.max(.35,Math.min(14,U.z*Math.exp(-e.deltaY*.003))),f=nz/U.z;U.z=nz;U.px-=(p[0]-(L.c[2]+U.px))*(f-1);U.py-=(p[1]-(L.c[3]+U.py))*(f-1);cam()},{passive:false});
 function exit(){if(gone)return;gone=true;T.forEach(clearTimeout);el.classList.add('out');removeEventListener('keydown',kd);setTimeout(()=>{cancelAnimationFrame(raf);el.remove()},900);done()}
-const kd=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();exit()}};addEventListener('keydown',kd);
-q('.gb').addEventListener('click',exit);q('.gb').focus({preventScroll:true});
+const kd=e=>{if(e.key==='Enter'&&!e.target.closest?.('.lb')){e.preventDefault();exit()}else if(e.key===' '){e.preventDefault();step()}};addEventListener('keydown',kd);
+q('.gb').addEventListener('click',exit);const ly=q('.lb');ly.addEventListener('click',e=>{e.stopPropagation();step()});q('.gb').focus({preventScroll:true});
 };

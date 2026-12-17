@@ -39,6 +39,7 @@ background:radial-gradient(1200px 800px at 75% 45%,#1a4d97 0%,var(--bg1) 35%,var
 #ctl button:hover{background:#1a3d78}
 #ctl hr{border:0;height:1px;background:rgba(255,255,255,.15);margin:2px 4px}
 #stage.drag{cursor:grabbing}#stage{cursor:grab;user-select:none;-webkit-user-select:none}
+#map.nt{transition:none}.mv .ly{will-change:transform}
 #Lmah path{fill:rgba(255,255,255,.025);stroke:rgba(190,215,255,.16);stroke-width:calc(.6px*var(--k));transition:fill .9s,stroke .9s}
 .m-faint #Lmah path{stroke:rgba(190,215,255,.08)}
 .m-off #Lmah{opacity:0}
@@ -49,9 +50,9 @@ background:radial-gradient(1200px 800px at 75% 45%,#1a4d97 0%,var(--bg1) 35%,var
 .i-dim #Lil path{opacity:.45}
 #Lil text{font:700 calc(11px*var(--k)) Archivo,sans-serif;fill:#dbe8ff;text-anchor:middle;letter-spacing:.02em;opacity:0;transition:opacity .8s;paint-order:stroke;stroke:rgba(6,26,60,.85);stroke-width:calc(3px*var(--k))}
 .lab #Lil text{opacity:.9;transition-delay:1.4s}
-#Lheat circle{fill:url(#hg);opacity:0;transition:opacity 1s}
-.heat #Lheat circle{opacity:.85}
-#Ldot circle.h{r:calc(2.5px*var(--kr,1));fill:#fff;stroke:rgba(4,19,44,.7);stroke-width:calc(.5px*var(--k));transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .5s,fill .6s;transition-delay:var(--d)}
+#Lheat canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s}
+.heat #Lheat canvas{opacity:.85}
+#Ldot circle.h{r:calc(2.5px*var(--kr,1));fill:#fff;transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .5s,fill .6s;transition-delay:var(--d)}
 .d-glow #Ldot circle.h,.d-type #Ldot circle.h,.d-status #Ldot circle.h,.d-pulse #Ldot circle.h{transform:scale(1);opacity:1}
 .d-glow #Ldot circle.h{fill:#e4efff;stroke:#7fb0ff}
 .d-type #Ldot .h[data-t="0"],.d-pulse #Ldot .h[data-t="0"]{fill:var(--t0)}.d-type #Ldot .h[data-t="1"],.d-pulse #Ldot .h[data-t="1"]{fill:var(--t1)}.d-type #Ldot .h[data-t="2"],.d-pulse #Ldot .h[data-t="2"]{fill:var(--t2)}
@@ -61,8 +62,8 @@ background:radial-gradient(1200px 800px at 75% 45%,#1a4d97 0%,var(--bg1) 35%,var
 #map[data-ft="0"] #Ldot .h[data-t="0"],#map[data-ft="1"] #Ldot .h[data-t="1"],#map[data-ft="2"] #Ldot .h[data-t="2"],#map[data-ft="3"] #Ldot .h[data-t="3"],#map[data-ft="4"] #Ldot .h[data-t="4"],#map[data-ft="5"] #Ldot .h[data-t="5"]{opacity:1;transform:scale(1.35)}
 #map[data-fs] #Ldot .h{opacity:.12;transition-delay:0s}
 #map[data-fs="0"] #Ldot .h[data-s="0"],#map[data-fs="1"] #Ldot .h[data-s="1"],#map[data-fs="2"] #Ldot .h[data-s="2"],#map[data-fs="3"] #Ldot .h[data-s="3"],#map[data-fs="4"] #Ldot .h[data-s="4"]{opacity:1;transform:scale(1.35)}
-.d-pulse #Ldot circle.h{animation:pulse 3.2s ease-in-out infinite;animation-delay:var(--p)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.d-pulse #Ldot{animation:pulse 3.2s ease-in-out 2s infinite;will-change:opacity}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 #route{fill:none;stroke:var(--acc);stroke-width:calc(2.2px*var(--k));stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 calc(3px*var(--k)) rgba(255,209,102,.8))}
 .route #route{stroke-dashoffset:0;transition:stroke-dashoffset 5s linear 1.4s}
 #van,#dep,.stop{opacity:0;transition:opacity .5s}
@@ -90,7 +91,7 @@ h2{font-size:58px;letter-spacing:-.015em}
 .lead{font-size:22px;color:var(--mute);margin:22px 0 0;max-width:30ch;line-height:1.45}
 .note{position:absolute;left:96px;bottom:46px;font-size:13px;color:#7f97c2}
 .row{display:flex;gap:14px;flex-wrap:wrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;backdrop-filter:blur(6px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;}
 /* s0 */
 .title1 span{display:inline-block;opacity:0;transform:translateY(60%) rotate(6deg);transition:opacity .6s,transform .9s cubic-bezier(.2,1.4,.4,1);transition-delay:calc(.6s + var(--c)*.05s)}
 .on .title1 span{opacity:1;transform:none}
@@ -191,10 +192,10 @@ kbd{font:600 12px Inter;border:1px solid #4b6aa3;border-bottom-width:3px;border-
 <body>
 <div id="stage">
  <div id="cam"><div id="map">
-  <div class="ly" id="Lmah"><svg viewBox="0 0 1000 719" id="sm"></svg><b class="an"></b></div>
-  <div class="ly" id="Lil"><svg viewBox="0 0 1000 719" id="si"></svg><b class="an"></b></div>
-  <div class="ly" id="Lheat"><svg viewBox="0 0 1000 719" id="sh"><defs><radialGradient id="hg"><stop offset="0" stop-color="#ff5d5d" stop-opacity=".9"/><stop offset=".45" stop-color="#ff9f43" stop-opacity=".45"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs></svg><b class="an"></b></div>
-  <div class="ly" id="Ldot"><svg viewBox="0 0 1000 719" id="sd"></svg><b class="an"></b></div>
+  <div class="ly" id="Lmah"><svg viewBox="0 0 1000 719" id="sm"></svg></div>
+  <div class="ly" id="Lil"><svg viewBox="0 0 1000 719" id="si"></svg></div>
+  <div class="ly" id="Lheat"><canvas id="sh" width="1000" height="719"></canvas></div>
+  <div class="ly" id="Ldot"><svg viewBox="0 0 1000 719" id="sd"></svg></div>
  </div></div>
  <div id="scrim"></div>
  <div id="tags"><div style="--c:#9cc2ff"><span>İlçe ve mahalle sınırları</span><i></i></div><div style="--c:#e8eefc"><span>İdari bölgeler ve adlar</span><i></i></div><div style="--c:#ff9f43"><span>Yoğunluk ısı haritası</span><i></i></div><div style="--c:#f0a43a"><span>Hane noktaları</span><i></i></div></div>
@@ -378,11 +379,11 @@ $('sm').innerHTML=G.ma.map((m,i)=>{const v=G.dev[i];let f='';
 $('si').innerHTML=G.il.map((m,i)=>`<path d="${m.d}" pathLength="1" style="--d:${(i*.09).toFixed(2)}s"/>`).join('')+G.il.map(m=>`<text x="${m.c[0]}" y="${m.c[1]}">${esc(m.n.toLocaleUpperCase('tr'))}</text>`).join('');
 // heat bins
 const bins={};for(const p of G.pts){const k=Math.round(p[0]/14)+','+Math.round(p[1]/14);bins[k]=(bins[k]||0)+1}
-$('sh').insertAdjacentHTML('beforeend',Object.entries(bins).map(([k,n])=>{const [x,y]=k.split(',').map(v=>v*14);return `<circle cx="${x}" cy="${y}" r="${(9+Math.sqrt(n)*6).toFixed(1)}"/>`}).join(''));
+{const x=$('sh').getContext('2d');for(const [k,n] of Object.entries(bins)){const [cx,cy]=k.split(',').map(v=>v*14),r=9+Math.sqrt(n)*6,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(255,93,93,.9)');g.addColorStop(.45,'rgba(255,159,67,.45)');g.addColorStop(1,'rgba(255,209,102,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}}
 // dots
 const R=G.route;
 const rd='M'+R.map(p=>p.join(',')).join('L');
-$('sd').innerHTML=G.pts.map(p=>`<circle class="h" cx="${p[0]}" cy="${p[1]}" data-t="${p[2]}" data-s="${p[3]}" style="--d:${(Math.random()*1.4).toFixed(2)}s;--p:${(Math.random()*3).toFixed(2)}s"/>`).join('')
+$('sd').innerHTML=[0,1,2,3].map(g=>'<g class="pg">'+G.pts.filter((_,i)=>i%4===g).map(p=>`<circle class="h" cx="${p[0]}" cy="${p[1]}" data-t="${p[2]}" data-s="${p[3]}" style="--d:${(Math.random()*1.4).toFixed(2)}s;"/>`).join('')+'</g>').join('')
  +`<path id="route" d="${rd}" pathLength="1"/>`
  +R.slice(1).map((p,i)=>`<g class="stop"><circle cx="${p[0]}" cy="${p[1]}"/><text x="${p[0]}" y="${p[1]}">${i+1}</text></g>`).join('')
  +`<rect id="dep" x="${R[0][0]-4}" y="${R[0][1]-4}" width="8" height="8" rx="1.5" style="transform-box:fill-box;transform-origin:center;transform:scale(calc(var(--k)*1.6))"/><circle id="van" cx="${R[0][0]}" cy="${R[0][1]}"/>`;
@@ -416,13 +417,14 @@ const S=[
 const slides=[...document.querySelectorAll('.slide')];
 let cur=-1,timers=[],rx=0,rz=0,par=[0,0];
 const U={rz:0,rx:0,z:1,px:0,py:0,sp:null};let lv=0;
-function setLv(n){lv=n;const G=110;map.style.setProperty('--z1',(lv>=1?G:0)+'px');map.style.setProperty('--z2',(lv>=1?G:0)+(lv>=2?G:0)+'px');map.style.setProperty('--z3',(lv>=1?G:0)+(lv>=2?G:0)+(lv>=3?G:0)+'px');map.classList.toggle('split',lv>0)}
+function setLv(n){lv=n;let c=0;const iv=setInterval(()=>{dirty=true;if(++c>80)clearInterval(iv)},16);const G=110;map.style.setProperty('--z1',(lv>=1?G:0)+'px');map.style.setProperty('--z2',(lv>=1?G:0)+(lv>=2?G:0)+'px');map.style.setProperty('--z3',(lv>=1?G:0)+(lv>=2?G:0)+(lv>=3?G:0)+'px');map.classList.toggle('split',lv>0)}
 function cam(c){const [mx,my,sx,sy,s0,a=0,z=0]=c;const s=s0*U.z,ax=Math.max(0,Math.min(80,a+U.rx));
  map.style.transformOrigin=`${mx}px ${my}px`;
  map.style.transform=`translate(${sx-mx+U.px}px,${sy-my+U.py}px) scale(${s}) rotateX(${ax}deg) rotateZ(${z+U.rz}deg)`;
- map.style.setProperty('--k',(1/Math.max(s,.5)).toFixed(3));
- map.style.setProperty('--kr',(s>2?1.5/s:1).toFixed(3));}
-const recam=(inst)=>{if(cur<0)return;if(inst){map.style.transition='none';cam(S[cur].c);void map.offsetWidth;map.style.transition=''}else cam(S[cur].c)};
+ const k=(1/Math.max(s,.5)).toFixed(2),kr=(s>2?1.5/s:1).toFixed(2);if(k!==map._k){map._k=k;map.style.setProperty('--k',k)}if(kr!==map._kr){map._kr=kr;map.style.setProperty('--kr',kr)}
+ mv();dirty=true}
+let dirty=true,mvT=0;function mv(){if(!map.classList.contains('mv'))map.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>map.classList.remove('mv','nt'),400)}
+const recam=(inst)=>{if(cur<0)return;if(inst){map.classList.add('nt');cam(S[cur].c)}else{map.classList.remove('nt');cam(S[cur].c)}};
 function clear(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];cancelAnimationFrame(raf);delete map.dataset.ft;delete map.dataset.fs}
 let raf=0,drawn=false;
 function go(n){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
@@ -478,16 +480,18 @@ function act(a){spin=false;const s=S[cur];
  recam(false)}
 $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();act(b.dataset.a)}});
 // flat layer labels follow the 3D layers
-const tagEls=[...$('tags').children],lys=['Lmah','Lil','Lheat','Ldot'].map(i=>$(i).querySelector('.an'));
+const tagEls=[...$('tags').children],LY=['Lmah','Lil','Lheat','Ldot'].map(i=>$(i));
 const CORN=[[0,0],[500,0],[1000,0],[1000,360],[1000,719],[500,719],[0,719],[0,360]];
+LY.forEach(l=>l.insertAdjacentHTML('beforeend',CORN.map(p=>`<b class="an" style="left:${p[0]}px;top:${p[1]}px"></b>`).join('')));
+const AN=LY.map(l=>[...l.querySelectorAll('.an')]);let lastOn=null;
 function tagLoop(t){requestAnimationFrame(tagLoop);
  if(spin){const dt=Math.min(50,t-(lastT||t));U.rz+=dt*.024;recam(true)}lastT=t;
- const on=lv>0&&!S[cur].hide&&!S[cur].notag;tagEls.forEach((e,i)=>e.style.opacity=on&&(i<=1?lv>=1:lv>=i)?1:0);stage.classList.toggle('tg',on);if(!on)return;
+ const on=lv>0&&!S[cur].hide&&!S[cur].notag,key=on+':'+lv;if(key!==lastOn){lastOn=key;tagEls.forEach((e,i)=>e.style.opacity=on&&(i<=1?lv>=1:lv>=i)?1:0);dirty=true}if(!on||!dirty)return;dirty=false;
  const r=stage.getBoundingClientRect(),k=sc();
  // pick the left-most corner of the base layer, use the same corner on every layer
- let best=0,bx=1e9;CORN.forEach((p,i)=>{lys[0].style.left=p[0]+'px';lys[0].style.top=p[1]+'px';const b=lys[0].getBoundingClientRect();if(b.left<bx){bx=b.left;best=i}});
- lys.forEach((a,i)=>{a.style.left=CORN[best][0]+'px';a.style.top=CORN[best][1]+'px';const b=a.getBoundingClientRect();
-  const x=(b.left-r.left)/k,y=(b.top-r.top)/k,el=tagEls[i];el.style.transform=`translate(${x-el.offsetWidth-6}px,${y-el.offsetHeight/2}px)`})}
+ let best=0,bx=1e9;AN[0].forEach((a,i)=>{const l=a.getBoundingClientRect().left;if(l<bx){bx=l;best=i}});
+ const P=AN.map(a=>a[best].getBoundingClientRect()),W=tagEls.map(e=>[e.offsetWidth,e.offsetHeight]);
+ P.forEach((b,i)=>{const x=(b.left-r.left)/k,y=(b.top-r.top)/k;tagEls[i].style.transform=`translate(${x-W[i][0]-6}px,${y-W[i][1]/2}px)`})}
 requestAnimationFrame(tagLoop);
 // fit
 function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}

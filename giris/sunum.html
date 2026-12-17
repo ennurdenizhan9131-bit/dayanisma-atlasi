@@ -508,7 +508,7 @@ let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:tr
 addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null});
 const fromHash=()=>{const m=/^#s(\d+)$/.exec(location.hash);return m?+m[1]-1:0};
 addEventListener('hashchange',()=>go(fromHash()));
-const inF=window.parent!==window;
+let inF=false;try{inF=window.parent!==window&&parent.location.origin===location.origin&&!!parent.document.getElementById('gi')}catch(_){}
 if(inF){document.documentElement.classList.add('inf');const toSite=e=>{e&&e.preventDefault();parent.postMessage('giris-bitti',location.origin)};
  $('skip').onclick=toSite;const a=$('cta');a.removeAttribute('target');a.textContent='Siteye git →';a.addEventListener('click',toSite);
  addEventListener('keydown',e=>{if(cur===slides.length-1&&['ArrowRight',' ','Enter','PageDown'].includes(e.key))toSite(e)},true)}

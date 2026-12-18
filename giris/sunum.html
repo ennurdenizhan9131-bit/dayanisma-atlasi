@@ -440,7 +440,7 @@ function go(n){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
  setLv(0);
  stage.classList.toggle('hide',!!s.hide);stage.classList.toggle('faded',!!s.fade);stage.classList.toggle('scr',!!s.route);
  $('bar').style.width=(n/(slides.length-1)*100)+'%';$('num').textContent=`${n+1} / ${slides.length}`;
- if(location.hash!=='#s'+(n+1))history.replaceState(null,'','#s'+(n+1));
+ try{if(location.hash!=='#s'+(n+1))history.replaceState(null,'','#s'+(n+1))}catch(_){}
  if(n===2)countUp();
  if(s.cyc==='t'){let k=0;const legs=[...$('leg').children];const f=()=>{legs.forEach((e,i)=>e.classList.toggle('act',i===k));map.dataset.ft=k;k=(k+1)%6};timers.push(setTimeout(()=>{f();timers.push(setInterval(f,1700))},900))}
  if(s.cyc==='s'){let k=0;const ps=[...$('pipe').children].slice(1);const f=()=>{ps.forEach((e,i)=>e.classList.toggle('act',i===k));map.dataset.fs=k;$('pipe').firstChild.style.width=(k/4*100)+'%';k=(k+1)%5};timers.push(setTimeout(()=>{f();timers.push(setInterval(f,1600))},900))}

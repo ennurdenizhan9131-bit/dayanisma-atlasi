@@ -152,6 +152,7 @@ kbd{font:600 12px Inter;border:1px solid #4b6aa3;border-bottom-width:3px;border-
 .shot.b{left:640px;top:420px;width:560px;transform:rotateY(-14deg) rotateX(4deg) translateZ(80px);animation:fl 8s ease-in-out -2s infinite}
 .shot.c{left:1240px;top:330px;width:250px;border-radius:26px;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 8px #0a0f1c,0 0 0 9px #3a4a6a;transform:rotateY(-10deg) translateZ(160px);animation:fl 6s ease-in-out -4s infinite}
 @keyframes fl{50%{translate:0 -14px}}
+.shot.a,.shot.b,.shot.c{animation:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;width:520px}
 .chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-size:15px}
 /* s9, s10, s11 */
@@ -428,7 +429,7 @@ const recam=(inst)=>{if(cur<0)return;if(inst){map.classList.add('nt');cam(S[cur]
 function clear(){timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[];cancelAnimationFrame(raf);delete map.dataset.ft;delete map.dataset.fs}
 let raf=0,drawn=false;
 function go(n){n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
- clear();const prev=cur;cur=n;const s=S[n];Object.assign(U,{rz:0,rx:0,z:1,px:0,py:0,sp:null});spin=!!s.spin;
+ clear();const prev=cur;cur=n;const s=S[n];Object.assign(U,{rz:0,rx:0,z:1,px:0,py:0,sp:null});spin=false;
  slides.forEach((el,i)=>{el.classList.toggle('on',i===n);el.classList.toggle('off',i===prev&&i!==n)});
  cam(s.c);
  const cls=['i-'+(s.il||'on'),'m-'+(s.mah||'on'),'d-'+(s.dots||'off')];
